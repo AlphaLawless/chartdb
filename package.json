@@ -14,7 +14,7 @@
     "test:ci": "vitest run --reporter=verbose --bail=1",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "clean": "git clean -xdf node_modules"
+    "clean": "git clean -xdf node_modules dist stats"
   },
   "dependencies": {
     "@ai-sdk/openai": "^2.0.72",
