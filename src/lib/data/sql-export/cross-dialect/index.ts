@@ -7,10 +7,10 @@ import { DatabaseType } from '@/lib/domain/database-type';
 
 // Re-export types
 export type {
-    TypeMapping,
-    TypeMappingTable,
-    IndexTypeMapping,
-    IndexTypeMappingTable,
+  TypeMapping,
+  TypeMappingTable,
+  IndexTypeMapping,
+  IndexTypeMappingTable,
 } from './types';
 
 // Re-export PostgreSQL exporters
@@ -19,14 +19,14 @@ export { exportPostgreSQLToMSSQL } from './postgresql/to-mssql';
 
 // Re-export unsupported features detection
 export {
-    detectUnsupportedFeatures,
-    formatWarningsHeader,
-    getFieldInlineComment,
-    getIndexInlineComment,
+  detectUnsupportedFeatures,
+  formatWarningsHeader,
+  getFieldInlineComment,
+  getIndexInlineComment,
 } from './unsupported-features';
 export type {
-    UnsupportedFeature,
-    UnsupportedFeatureType,
+  UnsupportedFeature,
+  UnsupportedFeatureType,
 } from './unsupported-features';
 
 /**
@@ -34,11 +34,11 @@ export type {
  * Maps source database type to an array of supported target database types.
  */
 const CROSS_DIALECT_SUPPORT: Partial<Record<DatabaseType, DatabaseType[]>> = {
-    [DatabaseType.POSTGRESQL]: [
-        DatabaseType.MYSQL,
-        DatabaseType.MARIADB,
-        DatabaseType.SQL_SERVER,
-    ],
+  [DatabaseType.POSTGRESQL]: [
+    DatabaseType.MYSQL,
+    DatabaseType.MARIADB,
+    DatabaseType.SQL_SERVER,
+  ],
 };
 
 /**
@@ -56,25 +56,25 @@ const CROSS_DIALECT_SUPPORT: Partial<Record<DatabaseType, DatabaseType[]>> = {
  * ```
  */
 export function hasCrossDialectSupport(
-    sourceDatabaseType: DatabaseType,
-    targetDatabaseType: DatabaseType
+  sourceDatabaseType: DatabaseType,
+  targetDatabaseType: DatabaseType
 ): boolean {
-    // Same database type doesn't need cross-dialect conversion
-    if (sourceDatabaseType === targetDatabaseType) {
-        return false;
-    }
+  // Same database type doesn't need cross-dialect conversion
+  if (sourceDatabaseType === targetDatabaseType) {
+    return false;
+  }
 
-    // Generic target doesn't need cross-dialect conversion
-    if (targetDatabaseType === DatabaseType.GENERIC) {
-        return false;
-    }
+  // Generic target doesn't need cross-dialect conversion
+  if (targetDatabaseType === DatabaseType.GENERIC) {
+    return false;
+  }
 
-    const supportedTargets = CROSS_DIALECT_SUPPORT[sourceDatabaseType];
-    if (!supportedTargets) {
-        return false;
-    }
+  const supportedTargets = CROSS_DIALECT_SUPPORT[sourceDatabaseType];
+  if (!supportedTargets) {
+    return false;
+  }
 
-    return supportedTargets.includes(targetDatabaseType);
+  return supportedTargets.includes(targetDatabaseType);
 }
 
 /**
@@ -84,7 +84,7 @@ export function hasCrossDialectSupport(
  * @returns Array of supported target database types, or empty array if none
  */
 export function getSupportedTargetDialects(
-    sourceDatabaseType: DatabaseType
+  sourceDatabaseType: DatabaseType
 ): DatabaseType[] {
-    return CROSS_DIALECT_SUPPORT[sourceDatabaseType] ?? [];
+  return CROSS_DIALECT_SUPPORT[sourceDatabaseType] ?? [];
 }

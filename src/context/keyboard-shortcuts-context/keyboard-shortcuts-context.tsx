@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 
-export interface KeyboardShortcutsContext {}
+export type KeyboardShortcutsContext = Record<string, never>;
 
 export const keyboardShortcutsContext = createContext<KeyboardShortcutsContext>(
-    {}
+  {}
 );

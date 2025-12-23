@@ -27,57 +27,57 @@ import { DatabaseType } from './domain/database-type';
 import type { EffectiveTheme } from './types';
 
 export const databaseTypeToLabelMap: Record<DatabaseType, string> = {
-    [DatabaseType.GENERIC]: 'Generic',
-    [DatabaseType.POSTGRESQL]: 'PostgreSQL',
-    [DatabaseType.MYSQL]: 'MySQL',
-    [DatabaseType.SQL_SERVER]: 'SQL Server',
-    [DatabaseType.MARIADB]: 'MariaDB',
-    [DatabaseType.SQLITE]: 'SQLite',
-    [DatabaseType.CLICKHOUSE]: 'ClickHouse',
-    [DatabaseType.COCKROACHDB]: 'CockroachDB',
-    [DatabaseType.ORACLE]: 'Oracle',
+  [DatabaseType.GENERIC]: 'Generic',
+  [DatabaseType.POSTGRESQL]: 'PostgreSQL',
+  [DatabaseType.MYSQL]: 'MySQL',
+  [DatabaseType.SQL_SERVER]: 'SQL Server',
+  [DatabaseType.MARIADB]: 'MariaDB',
+  [DatabaseType.SQLITE]: 'SQLite',
+  [DatabaseType.CLICKHOUSE]: 'ClickHouse',
+  [DatabaseType.COCKROACHDB]: 'CockroachDB',
+  [DatabaseType.ORACLE]: 'Oracle',
 };
 
 export const databaseLogoMap: Record<DatabaseType, string> = {
-    [DatabaseType.MYSQL]: MysqlLogo,
-    [DatabaseType.POSTGRESQL]: PostgresqlLogo,
-    [DatabaseType.MARIADB]: MariaDBLogo,
-    [DatabaseType.SQLITE]: SqliteLogo,
-    [DatabaseType.SQL_SERVER]: SqlServerLogo,
-    [DatabaseType.CLICKHOUSE]: ClickhouseLogo,
-    [DatabaseType.COCKROACHDB]: CockroachDBLogo,
-    [DatabaseType.ORACLE]: OracleLogo,
-    [DatabaseType.GENERIC]: '',
+  [DatabaseType.MYSQL]: MysqlLogo,
+  [DatabaseType.POSTGRESQL]: PostgresqlLogo,
+  [DatabaseType.MARIADB]: MariaDBLogo,
+  [DatabaseType.SQLITE]: SqliteLogo,
+  [DatabaseType.SQL_SERVER]: SqlServerLogo,
+  [DatabaseType.CLICKHOUSE]: ClickhouseLogo,
+  [DatabaseType.COCKROACHDB]: CockroachDBLogo,
+  [DatabaseType.ORACLE]: OracleLogo,
+  [DatabaseType.GENERIC]: '',
 };
 
 export const databaseDarkLogoMap: Record<DatabaseType, string> = {
-    [DatabaseType.MYSQL]: MysqlLogoDark,
-    [DatabaseType.POSTGRESQL]: PostgresqlLogoDark,
-    [DatabaseType.MARIADB]: MariaDBLogoDark,
-    [DatabaseType.SQLITE]: SqliteLogoDark,
-    [DatabaseType.SQL_SERVER]: SqlServerLogoDark,
-    [DatabaseType.CLICKHOUSE]: ClickhouseLogoDark,
-    [DatabaseType.COCKROACHDB]: CockroachDBLogoDark,
-    [DatabaseType.ORACLE]: OracleLogoDark,
-    [DatabaseType.GENERIC]: '',
+  [DatabaseType.MYSQL]: MysqlLogoDark,
+  [DatabaseType.POSTGRESQL]: PostgresqlLogoDark,
+  [DatabaseType.MARIADB]: MariaDBLogoDark,
+  [DatabaseType.SQLITE]: SqliteLogoDark,
+  [DatabaseType.SQL_SERVER]: SqlServerLogoDark,
+  [DatabaseType.CLICKHOUSE]: ClickhouseLogoDark,
+  [DatabaseType.COCKROACHDB]: CockroachDBLogoDark,
+  [DatabaseType.ORACLE]: OracleLogoDark,
+  [DatabaseType.GENERIC]: '',
 };
 
 export const getDatabaseLogo = (
-    databaseType: DatabaseType,
-    theme: EffectiveTheme
+  databaseType: DatabaseType,
+  theme: EffectiveTheme
 ) =>
-    theme === 'dark'
-        ? databaseDarkLogoMap[databaseType]
-        : databaseLogoMap[databaseType];
+  theme === 'dark'
+    ? databaseDarkLogoMap[databaseType]
+    : databaseLogoMap[databaseType];
 
 export const databaseSecondaryLogoMap: Record<DatabaseType, string> = {
-    [DatabaseType.MYSQL]: MysqlLogo2,
-    [DatabaseType.POSTGRESQL]: PostgresqlLogo2,
-    [DatabaseType.MARIADB]: MariaDBLogo2,
-    [DatabaseType.SQLITE]: SqliteLogo2,
-    [DatabaseType.SQL_SERVER]: SqlServerLogo2,
-    [DatabaseType.CLICKHOUSE]: ClickhouseLogo2,
-    [DatabaseType.COCKROACHDB]: CockroachDBLogo2,
-    [DatabaseType.ORACLE]: OracleLogo2,
-    [DatabaseType.GENERIC]: GeneralDBLogo2,
+  [DatabaseType.MYSQL]: MysqlLogo2,
+  [DatabaseType.POSTGRESQL]: PostgresqlLogo2,
+  [DatabaseType.MARIADB]: MariaDBLogo2,
+  [DatabaseType.SQLITE]: SqliteLogo2,
+  [DatabaseType.SQL_SERVER]: SqlServerLogo2,
+  [DatabaseType.CLICKHOUSE]: ClickhouseLogo2,
+  [DatabaseType.COCKROACHDB]: CockroachDBLogo2,
+  [DatabaseType.ORACLE]: OracleLogo2,
+  [DatabaseType.GENERIC]: GeneralDBLogo2,
 };

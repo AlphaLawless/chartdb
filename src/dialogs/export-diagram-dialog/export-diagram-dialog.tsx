@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDialog } from '@/hooks/use-dialog';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/dialog/dialog';
 import { Button } from '@/components/button/button';
 import type { SelectBoxOption } from '@/components/select-box/select-box';
@@ -23,92 +23,88 @@ import { useExportDiagram } from '@/hooks/use-export-diagram';
 export interface ExportDiagramDialogProps extends BaseDialogProps {}
 
 export const ExportDiagramDialog: React.FC<ExportDiagramDialogProps> = ({
-    dialog,
+  dialog,
 }) => {
-    const { t } = useTranslation();
-    const { currentDiagram } = useChartDB();
-    const { closeExportDiagramDialog } = useDialog();
-    const [error, setError] = useState(false);
+  const { t } = useTranslation();
+  const { currentDiagram } = useChartDB();
+  const { closeExportDiagramDialog } = useDialog();
+  const [error, setError] = useState(false);
 
-    useEffect(() => {
-        if (!dialog.open) return;
-        setError(false);
-    }, [dialog.open]);
+  useEffect(() => {
+    if (!dialog.open) return;
+    setError(false);
+  }, [dialog.open]);
 
-    const { exportDiagram, isExporting: isLoading } = useExportDiagram();
+  const { exportDiagram, isExporting: isLoading } = useExportDiagram();
 
-    const handleExport = useCallback(async () => {
-        try {
-            await exportDiagram({ diagram: currentDiagram });
-            closeExportDiagramDialog();
-        } catch (e) {
-            setError(true);
+  const handleExport = useCallback(async () => {
+    try {
+      await exportDiagram({ diagram: currentDiagram });
+      closeExportDiagramDialog();
+    } catch (e) {
+      setError(true);
 
-            throw e;
+      throw e;
+    }
+  }, [exportDiagram, currentDiagram, closeExportDiagramDialog]);
+
+  const outputTypeOptions: SelectBoxOption[] = useMemo(
+    () =>
+      ['json'].map((format) => ({
+        value: format,
+        label: t(`export_diagram_dialog.format_${format}`),
+      })),
+    [t]
+  );
+
+  return (
+    <Dialog
+      {...dialog}
+      onOpenChange={(open) => {
+        if (!open) {
+          closeExportDiagramDialog();
         }
-    }, [exportDiagram, currentDiagram, closeExportDiagramDialog]);
-
-    const outputTypeOptions: SelectBoxOption[] = useMemo(
-        () =>
-            ['json'].map((format) => ({
-                value: format,
-                label: t(`export_diagram_dialog.format_${format}`),
-            })),
-        [t]
-    );
-
-    return (
-        <Dialog
-            {...dialog}
-            onOpenChange={(open) => {
-                if (!open) {
-                    closeExportDiagramDialog();
-                }
-            }}
-        >
-            <DialogContent className="flex flex-col" showClose>
-                <DialogHeader>
-                    <DialogTitle>
-                        {t('export_diagram_dialog.title')}
-                    </DialogTitle>
-                    <DialogDescription>
-                        {t('export_diagram_dialog.description')}
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-1">
-                    <div className="grid w-full items-center gap-4">
-                        <SelectBox
-                            options={outputTypeOptions}
-                            multiple={false}
-                            value="json"
-                        />
-                    </div>
-                    {error ? (
-                        <Alert variant="destructive">
-                            <AlertCircle className="size-4" />
-                            <AlertTitle>
-                                {t('export_diagram_dialog.error.title')}
-                            </AlertTitle>
-                            <AlertDescription>
-                                {t('export_diagram_dialog.error.description')}
-                            </AlertDescription>
-                        </Alert>
-                    ) : null}
-                </div>
-                <DialogFooter className="flex gap-1 md:justify-between">
-                    <DialogClose asChild>
-                        <Button variant="secondary">
-                            {t('export_diagram_dialog.cancel')}
-                        </Button>
-                    </DialogClose>
-                    <Button onClick={handleExport} disabled={isLoading}>
-                        {isLoading ? (
-                            <Spinner className="mr-1 size-5 text-primary-foreground" />
-                        ) : null}
-                        {t('export_diagram_dialog.export')}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
+      }}
+    >
+      <DialogContent className="flex flex-col" showClose>
+        <DialogHeader>
+          <DialogTitle>{t('export_diagram_dialog.title')}</DialogTitle>
+          <DialogDescription>
+            {t('export_diagram_dialog.description')}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-1">
+          <div className="grid w-full items-center gap-4">
+            <SelectBox
+              options={outputTypeOptions}
+              multiple={false}
+              value="json"
+            />
+          </div>
+          {error ? (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertTitle>{t('export_diagram_dialog.error.title')}</AlertTitle>
+              <AlertDescription>
+                {t('export_diagram_dialog.error.description')}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+        </div>
+        <DialogFooter className="flex gap-1 md:justify-between">
+          <DialogClose asChild>
+            <Button variant="secondary">
+              {t('export_diagram_dialog.cancel')}
+            </Button>
+          </DialogClose>
+          <Button onClick={handleExport} disabled={isLoading}>
+            {isLoading ? (
+              <Spinner className="mr-1 size-5 text-primary-foreground" />
+            ) : null}
+            {t('export_diagram_dialog.export')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 };

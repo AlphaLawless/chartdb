@@ -14,31 +14,31 @@ import type { Note } from './note';
 import { noteSchema } from './note';
 
 export interface Diagram {
-    id: string;
-    name: string;
-    databaseType: DatabaseType;
-    databaseEdition?: DatabaseEdition;
-    tables?: DBTable[];
-    relationships?: DBRelationship[];
-    dependencies?: DBDependency[];
-    areas?: Area[];
-    customTypes?: DBCustomType[];
-    notes?: Note[];
-    createdAt: Date;
-    updatedAt: Date;
+  id: string;
+  name: string;
+  databaseType: DatabaseType;
+  databaseEdition?: DatabaseEdition;
+  tables?: DBTable[];
+  relationships?: DBRelationship[];
+  dependencies?: DBDependency[];
+  areas?: Area[];
+  customTypes?: DBCustomType[];
+  notes?: Note[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const diagramSchema: z.ZodType<Diagram> = z.object({
-    id: z.string(),
-    name: z.string(),
-    databaseType: z.nativeEnum(DatabaseType),
-    databaseEdition: z.nativeEnum(DatabaseEdition).optional(),
-    tables: z.array(dbTableSchema).optional(),
-    relationships: z.array(dbRelationshipSchema).optional(),
-    dependencies: z.array(dbDependencySchema).optional(),
-    areas: z.array(areaSchema).optional(),
-    customTypes: z.array(dbCustomTypeSchema).optional(),
-    notes: z.array(noteSchema).optional(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+  id: z.string(),
+  name: z.string(),
+  databaseType: z.enum(DatabaseType),
+  databaseEdition: z.enum(DatabaseEdition).optional(),
+  tables: z.array(dbTableSchema).optional(),
+  relationships: z.array(dbRelationshipSchema).optional(),
+  dependencies: z.array(dbDependencySchema).optional(),
+  areas: z.array(areaSchema).optional(),
+  customTypes: z.array(dbCustomTypeSchema).optional(),
+  notes: z.array(noteSchema).optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
 });

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { fromPostgres } from '../postgresql';
 
 describe('Full Database Import - Quest Management System', () => {
-    it('should parse all 20 tables including quest_sample_rewards', async () => {
-        const sql = `-- Quest Management System Database
+  it('should parse all 20 tables including quest_sample_rewards', async () => {
+    const sql = `-- Quest Management System Database
 -- Enums for quest system
 CREATE TYPE quest_status AS ENUM ('draft', 'active', 'on_hold', 'completed', 'abandoned');
 CREATE TYPE difficulty_level AS ENUM ('novice', 'apprentice', 'journeyman', 'expert', 'master');
@@ -178,60 +178,58 @@ CREATE TABLE rewards (
     value INTEGER NOT NULL,
     claimed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );`;
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        // List all table names
-        const tableNames = result.tables.map((t) => t.name).sort();
+    // List all table names
+    const tableNames = result.tables.map((t) => t.name).sort();
 
-        // Should have all 20 tables
-        expect(result.tables).toHaveLength(20);
+    // Should have all 20 tables
+    expect(result.tables).toHaveLength(20);
 
-        // Verify parsing metadata
-        expect(result.enums).toHaveLength(5);
+    // Verify parsing metadata
+    expect(result.enums).toHaveLength(5);
 
-        // Check for quest_sample_rewards specifically
-        const questSampleRewards = result.tables.find(
-            (t) => t.name === 'quest_sample_rewards'
-        );
-        expect(questSampleRewards).toBeDefined();
-        expect(questSampleRewards!.columns).toHaveLength(2);
+    // Check for quest_sample_rewards specifically
+    const questSampleRewards = result.tables.find(
+      (t) => t.name === 'quest_sample_rewards'
+    );
+    expect(questSampleRewards).toBeDefined();
+    expect(questSampleRewards!.columns).toHaveLength(2);
 
-        // Verify quest_sample_rewards columns
-        const qsrColumnNames = questSampleRewards!.columns.map((c) => c.name);
-        expect(qsrColumnNames).toContain('quest_template_id');
-        expect(qsrColumnNames).toContain('reward_id');
+    // Verify quest_sample_rewards columns
+    const qsrColumnNames = questSampleRewards!.columns.map((c) => c.name);
+    expect(qsrColumnNames).toContain('quest_template_id');
+    expect(qsrColumnNames).toContain('reward_id');
 
-        // Expected tables
-        const expectedTables = [
-            'adventurers',
-            'guild_masters',
-            'regions',
-            'outposts',
-            'scouts',
-            'scout_region_assignments',
-            'quest_givers',
-            'quest_templates',
-            'quests',
-            'quest_sample_rewards',
-            'quest_rotations',
-            'rotation_quests',
-            'contracts',
-            'completion_events',
-            'bounties',
-            'guild_ledgers',
-            'reputation_logs',
-            'quest_suspensions',
-            'guild_master_actions',
-            'rewards',
-        ];
+    // Expected tables
+    const expectedTables = [
+      'adventurers',
+      'guild_masters',
+      'regions',
+      'outposts',
+      'scouts',
+      'scout_region_assignments',
+      'quest_givers',
+      'quest_templates',
+      'quests',
+      'quest_sample_rewards',
+      'quest_rotations',
+      'rotation_quests',
+      'contracts',
+      'completion_events',
+      'bounties',
+      'guild_ledgers',
+      'reputation_logs',
+      'quest_suspensions',
+      'guild_master_actions',
+      'rewards',
+    ];
 
-        expect(tableNames).toEqual(expectedTables.sort());
+    expect(tableNames).toEqual(expectedTables.sort());
 
-        // Check that quest_sample_rewards has the expected columns
-        expect(questSampleRewards!.columns).toHaveLength(2);
-        const columnNames = questSampleRewards!.columns
-            .map((c) => c.name)
-            .sort();
-        expect(columnNames).toEqual(['quest_template_id', 'reward_id']);
-    });
+    // Check that quest_sample_rewards has the expected columns
+    expect(questSampleRewards!.columns).toHaveLength(2);
+    const columnNames = questSampleRewards!.columns.map((c) => c.name).sort();
+    expect(columnNames).toEqual(['quest_template_id', 'reward_id']);
+  });
 });

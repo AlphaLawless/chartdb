@@ -50,67 +50,67 @@ import { pixelfedDb } from './templates/pixelfed-db';
 import { polrDb } from './templates/polr-db';
 import { djangoAxesDb } from './templates/django-axes-db';
 export interface Template {
-    slug: string;
-    name: string;
-    shortDescription: string;
-    description: string;
-    image: string;
-    imageDark: string;
-    diagram: Diagram;
-    tags: string[];
-    featured: boolean;
-    url?: string;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  description: string;
+  image: string;
+  imageDark: string;
+  diagram: Diagram;
+  tags: string[];
+  featured: boolean;
+  url?: string;
 }
 
 export const templates: Template[] = [
-    employeeDb,
-    pokemonDb,
-    airbnbDb,
-    wordpressDb,
-    djangoDb,
-    laravelDb,
-    twitterDb,
-    visualNovelDb,
-    adonisAclDb,
-    akauntingDb,
-    laravelSparkDb,
-    voyagerDb,
-    koelDb,
-    laravelPermissionDb,
-    gravityDb,
-    ticketitDb,
-    lobstersDb,
-    refinerycmsDb,
-    buddypressDb,
-    snipeItDb,
-    comfortableMexicanSofaDb,
-    syliusDb,
-    monicaDb,
-    attendizeDb,
-    saasPegasusDb,
-    bookstackDb,
-    bouncerDb,
-    cabotDb,
-    feedbinDb,
-    freescoutDb,
-    hackerNewsDb,
-    flarumDb,
-    canvasDb,
-    taggitDb,
-    doorkeeperDb,
-    orchidDb,
-    flipperDb,
-    cachetDb,
-    reversionDb,
-    screeenlyDb,
-    staytusDb,
-    deployerDb,
-    deviseDb,
-    talkDb,
-    octoboxDb,
-    payRailsDb,
-    laravelActivitylogDb,
-    pixelfedDb,
-    polrDb,
-    djangoAxesDb,
+  employeeDb,
+  pokemonDb,
+  airbnbDb,
+  wordpressDb,
+  djangoDb,
+  laravelDb,
+  twitterDb,
+  visualNovelDb,
+  adonisAclDb,
+  akauntingDb,
+  laravelSparkDb,
+  voyagerDb,
+  koelDb,
+  laravelPermissionDb,
+  gravityDb,
+  ticketitDb,
+  lobstersDb,
+  refinerycmsDb,
+  buddypressDb,
+  snipeItDb,
+  comfortableMexicanSofaDb,
+  syliusDb,
+  monicaDb,
+  attendizeDb,
+  saasPegasusDb,
+  bookstackDb,
+  bouncerDb,
+  cabotDb,
+  feedbinDb,
+  freescoutDb,
+  hackerNewsDb,
+  flarumDb,
+  canvasDb,
+  taggitDb,
+  doorkeeperDb,
+  orchidDb,
+  flipperDb,
+  cachetDb,
+  reversionDb,
+  screeenlyDb,
+  staytusDb,
+  deployerDb,
+  deviseDb,
+  talkDb,
+  octoboxDb,
+  payRailsDb,
+  laravelActivitylogDb,
+  pixelfedDb,
+  polrDb,
+  djangoAxesDb,
 ];

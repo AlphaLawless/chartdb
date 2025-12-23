@@ -1,18 +1,18 @@
-import React from 'react';
 import { Toggle } from '@/components/toggle/toggle';
+import { forwardRef } from 'react';
 
-export const TableIndexToggle = React.forwardRef<
-    React.ElementRef<typeof Toggle>,
-    React.ComponentPropsWithoutRef<typeof Toggle>
+export const TableIndexToggle = forwardRef<
+  React.ComponentRef<typeof Toggle>,
+  React.ComponentPropsWithoutRef<typeof Toggle>
 >((props, ref) => {
-    return (
-        <Toggle
-            {...props}
-            ref={ref}
-            variant="default"
-            className="h-8 w-[32px] p-2 text-xs text-slate-500 hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-        />
-    );
+  return (
+    <Toggle
+      {...props}
+      ref={ref}
+      variant="default"
+      className="h-8 w-[32px] p-2 text-slate-500 text-xs hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+    />
+  );
 });
 
 TableIndexToggle.displayName = Toggle.displayName;

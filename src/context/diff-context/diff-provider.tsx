@@ -1,14 +1,14 @@
-import React, { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import type {
-    DiffCalculatedData,
-    DiffContext,
-    DiffEvent,
+  DiffCalculatedData,
+  DiffContext,
+  DiffEvent,
 } from './diff-context';
 import { diffContext } from './diff-context';
 
 import {
-    generateDiff,
-    getDiffMapKey,
+  generateDiff,
+  getDiffMapKey,
 } from '@/lib/domain/diff/diff-check/diff-check';
 import type { Diagram } from '@/lib/domain/diagram';
 import { useEventEmitter } from 'ahooks';
@@ -19,604 +19,568 @@ import type { Area } from '@/lib/domain/area';
 import type { ChartDBDiff, DiffMap } from '@/lib/domain/diff/diff';
 
 export const DiffProvider: React.FC<React.PropsWithChildren> = ({
-    children,
+  children,
 }) => {
-    const [newDiagram, setNewDiagram] = React.useState<Diagram | null>(null);
-    const [originalDiagram, setOriginalDiagram] =
-        React.useState<Diagram | null>(null);
-    const [diffMap, setDiffMap] = React.useState<DiffMap>(
-        new Map<string, ChartDBDiff>()
-    );
-    const [tablesChanged, setTablesChanged] = React.useState<
-        Map<string, boolean>
-    >(new Map<string, boolean>());
-    const [fieldsChanged, setFieldsChanged] = React.useState<
-        Map<string, boolean>
-    >(new Map<string, boolean>());
-    const [isSummaryOnly, setIsSummaryOnly] = React.useState<boolean>(false);
+  const [newDiagram, setNewDiagram] = useState<Diagram | null>(null);
+  const [originalDiagram, setOriginalDiagram] = useState<Diagram | null>(null);
+  const [diffMap, setDiffMap] = useState<DiffMap>(
+    new Map<string, ChartDBDiff>()
+  );
+  const [tablesChanged, setTablesChanged] = useState<Map<string, boolean>>(
+    new Map<string, boolean>()
+  );
+  const [fieldsChanged, setFieldsChanged] = useState<Map<string, boolean>>(
+    new Map<string, boolean>()
+  );
+  const [isSummaryOnly, setIsSummaryOnly] = useState<boolean>(false);
 
-    const events = useEventEmitter<DiffEvent>();
+  const events = useEventEmitter<DiffEvent>();
 
-    const generateFieldsToAddMap = useCallback(
-        ({
-            diffMap,
-            newDiagram,
-        }: {
-            diffMap: DiffMap;
-            newDiagram: Diagram;
-        }) => {
-            const newFieldsMap = new Map<string, DBField[]>();
+  const generateFieldsToAddMap = useCallback(
+    ({ diffMap, newDiagram }: { diffMap: DiffMap; newDiagram: Diagram }) => {
+      const newFieldsMap = new Map<string, DBField[]>();
 
-            diffMap.forEach((diff) => {
-                if (diff.object === 'field' && diff.type === 'added') {
-                    const field = newDiagram?.tables
-                        ?.find((table) => table.id === diff.tableId)
-                        ?.fields.find((f) => f.id === diff.newField.id);
+      diffMap.forEach((diff) => {
+        if (diff.object === 'field' && diff.type === 'added') {
+          const field = newDiagram?.tables
+            ?.find((table) => table.id === diff.tableId)
+            ?.fields.find((f) => f.id === diff.newField.id);
 
-                    if (field) {
-                        newFieldsMap.set(diff.tableId, [
-                            ...(newFieldsMap.get(diff.tableId) ?? []),
-                            field,
-                        ]);
-                    }
-                }
-            });
+          if (field) {
+            newFieldsMap.set(diff.tableId, [
+              ...(newFieldsMap.get(diff.tableId) ?? []),
+              field,
+            ]);
+          }
+        }
+      });
 
-            return newFieldsMap;
-        },
-        []
-    );
+      return newFieldsMap;
+    },
+    []
+  );
 
-    const findRelationshipsToAdd = useCallback(
-        ({
-            diffMap,
-            newDiagram,
-        }: {
-            diffMap: DiffMap;
-            newDiagram: Diagram;
-        }) => {
-            const relationships: DBRelationship[] = [];
-            diffMap.forEach((diff) => {
-                if (diff.object === 'relationship' && diff.type === 'added') {
-                    const relationship = newDiagram?.relationships?.find(
-                        (rel) => rel.id === diff.newRelationship.id
-                    );
+  const findRelationshipsToAdd = useCallback(
+    ({ diffMap, newDiagram }: { diffMap: DiffMap; newDiagram: Diagram }) => {
+      const relationships: DBRelationship[] = [];
+      diffMap.forEach((diff) => {
+        if (diff.object === 'relationship' && diff.type === 'added') {
+          const relationship = newDiagram?.relationships?.find(
+            (rel) => rel.id === diff.newRelationship.id
+          );
 
-                    if (relationship) {
-                        relationships.push(relationship);
-                    }
-                }
-            });
+          if (relationship) {
+            relationships.push(relationship);
+          }
+        }
+      });
 
-            return relationships;
-        },
-        []
-    );
+      return relationships;
+    },
+    []
+  );
 
-    const findAreasToAdd = useCallback(
-        ({
-            diffMap,
-            newDiagram,
-        }: {
-            diffMap: DiffMap;
-            newDiagram: Diagram;
-        }) => {
-            const areas: Area[] = [];
-            diffMap.forEach((diff) => {
-                if (diff.object === 'area' && diff.type === 'added') {
-                    const area = newDiagram?.areas?.find(
-                        (a) => a.id === diff.areaAdded.id
-                    );
+  const findAreasToAdd = useCallback(
+    ({ diffMap, newDiagram }: { diffMap: DiffMap; newDiagram: Diagram }) => {
+      const areas: Area[] = [];
+      diffMap.forEach((diff) => {
+        if (diff.object === 'area' && diff.type === 'added') {
+          const area = newDiagram?.areas?.find(
+            (a) => a.id === diff.areaAdded.id
+          );
 
-                    if (area) {
-                        areas.push(area);
-                    }
-                }
-            });
+          if (area) {
+            areas.push(area);
+          }
+        }
+      });
 
-            return areas;
-        },
-        []
-    );
+      return areas;
+    },
+    []
+  );
 
-    const generateDiffCalculatedData = useCallback(
-        ({
-            newDiagram,
-            diffMap,
-        }: {
-            newDiagram: Diagram;
-            diffMap: DiffMap;
-        }): DiffCalculatedData => {
-            return {
-                tablesToAdd:
-                    newDiagram?.tables?.filter((table) => {
-                        const tableKey = getDiffMapKey({
-                            diffObject: 'table',
-                            objectId: table.id,
-                        });
-
-                        return (
-                            diffMap.has(tableKey) &&
-                            diffMap.get(tableKey)?.type === 'added'
-                        );
-                    }) ?? [],
-
-                fieldsToAdd: generateFieldsToAddMap({
-                    diffMap: diffMap,
-                    newDiagram: newDiagram,
-                }),
-                relationshipsToAdd: findRelationshipsToAdd({
-                    diffMap: diffMap,
-                    newDiagram: newDiagram,
-                }),
-                areasToAdd: findAreasToAdd({
-                    diffMap: diffMap,
-                    newDiagram: newDiagram,
-                }),
-            };
-        },
-        [findRelationshipsToAdd, generateFieldsToAddMap, findAreasToAdd]
-    );
-
-    const calculateDiff: DiffContext['calculateDiff'] = useCallback(
-        ({ diagram, newDiagram: newDiagramArg, options }) => {
-            const {
-                diffMap: newDiffs,
-                changedTables: newChangedTables,
-                changedFields: newChangedFields,
-            } = generateDiff({ diagram, newDiagram: newDiagramArg });
-
-            setDiffMap(newDiffs);
-            setTablesChanged(newChangedTables);
-            setFieldsChanged(newChangedFields);
-            setNewDiagram(newDiagramArg);
-            setOriginalDiagram(diagram);
-            setIsSummaryOnly(options?.summaryOnly ?? false);
-
-            events.emit({
-                action: 'diff_calculated',
-                data: generateDiffCalculatedData({
-                    diffMap: newDiffs,
-                    newDiagram: newDiagramArg,
-                }),
-            });
-
-            return { foundDiff: !!newDiffs.size };
-        },
-        [setDiffMap, events, generateDiffCalculatedData]
-    );
-
-    const getTableNewName = useCallback<DiffContext['getTableNewName']>(
-        ({ tableId }) => {
-            const tableNameKey = getDiffMapKey({
-                diffObject: 'table',
-                objectId: tableId,
-                attribute: 'name',
-            });
-
-            if (diffMap.has(tableNameKey)) {
-                const diff = diffMap.get(tableNameKey);
-
-                if (diff?.type === 'changed') {
-                    return {
-                        new: diff.newValue as string,
-                        old: diff.oldValue as string,
-                    };
-                }
-            }
-
-            return null;
-        },
-        [diffMap]
-    );
-
-    const getTableNewColor = useCallback<DiffContext['getTableNewColor']>(
-        ({ tableId }) => {
-            const tableColorKey = getDiffMapKey({
-                diffObject: 'table',
-                objectId: tableId,
-                attribute: 'color',
-            });
-
-            if (diffMap.has(tableColorKey)) {
-                const diff = diffMap.get(tableColorKey);
-
-                if (diff?.type === 'changed') {
-                    return {
-                        new: diff.newValue as string,
-                        old: diff.oldValue as string,
-                    };
-                }
-            }
-            return null;
-        },
-        [diffMap]
-    );
-
-    const checkIfTableHasChange = useCallback<
-        DiffContext['checkIfTableHasChange']
-    >(({ tableId }) => tablesChanged.get(tableId) ?? false, [tablesChanged]);
-
-    const checkIfNewTable = useCallback<DiffContext['checkIfNewTable']>(
-        ({ tableId }) => {
+  const generateDiffCalculatedData = useCallback(
+    ({
+      newDiagram,
+      diffMap,
+    }: {
+      newDiagram: Diagram;
+      diffMap: DiffMap;
+    }): DiffCalculatedData => {
+      return {
+        tablesToAdd:
+          newDiagram?.tables?.filter((table) => {
             const tableKey = getDiffMapKey({
-                diffObject: 'table',
-                objectId: tableId,
+              diffObject: 'table',
+              objectId: table.id,
             });
 
             return (
-                diffMap.has(tableKey) && diffMap.get(tableKey)?.type === 'added'
+              diffMap.has(tableKey) && diffMap.get(tableKey)?.type === 'added'
             );
-        },
-        [diffMap]
-    );
+          }) ?? [],
 
-    const checkIfTableRemoved = useCallback<DiffContext['checkIfTableRemoved']>(
-        ({ tableId }) => {
-            const tableKey = getDiffMapKey({
-                diffObject: 'table',
-                objectId: tableId,
-            });
+        fieldsToAdd: generateFieldsToAddMap({
+          diffMap: diffMap,
+          newDiagram: newDiagram,
+        }),
+        relationshipsToAdd: findRelationshipsToAdd({
+          diffMap: diffMap,
+          newDiagram: newDiagram,
+        }),
+        areasToAdd: findAreasToAdd({
+          diffMap: diffMap,
+          newDiagram: newDiagram,
+        }),
+      };
+    },
+    [findRelationshipsToAdd, generateFieldsToAddMap, findAreasToAdd]
+  );
 
-            return (
-                diffMap.has(tableKey) &&
-                diffMap.get(tableKey)?.type === 'removed'
-            );
-        },
-        [diffMap]
-    );
+  const calculateDiff: DiffContext['calculateDiff'] = useCallback(
+    ({ diagram, newDiagram: newDiagramArg, options }) => {
+      const {
+        diffMap: newDiffs,
+        changedTables: newChangedTables,
+        changedFields: newChangedFields,
+      } = generateDiff({ diagram, newDiagram: newDiagramArg });
 
-    const checkIfFieldHasChange = useCallback<
-        DiffContext['checkIfFieldHasChange']
-    >(
-        ({ fieldId }) => {
-            return fieldsChanged.get(fieldId) ?? false;
-        },
-        [fieldsChanged]
-    );
+      setDiffMap(newDiffs);
+      setTablesChanged(newChangedTables);
+      setFieldsChanged(newChangedFields);
+      setNewDiagram(newDiagramArg);
+      setOriginalDiagram(diagram);
+      setIsSummaryOnly(options?.summaryOnly ?? false);
 
-    const checkIfFieldRemoved = useCallback<DiffContext['checkIfFieldRemoved']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-            });
+      events.emit({
+        action: 'diff_calculated',
+        data: generateDiffCalculatedData({
+          diffMap: newDiffs,
+          newDiagram: newDiagramArg,
+        }),
+      });
 
-            return (
-                diffMap.has(fieldKey) &&
-                diffMap.get(fieldKey)?.type === 'removed'
-            );
-        },
-        [diffMap]
-    );
+      return { foundDiff: !!newDiffs.size };
+    },
+    [setDiffMap, events, generateDiffCalculatedData]
+  );
 
-    const checkIfNewField = useCallback<DiffContext['checkIfNewField']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-            });
+  const getTableNewName = useCallback<DiffContext['getTableNewName']>(
+    ({ tableId }) => {
+      const tableNameKey = getDiffMapKey({
+        diffObject: 'table',
+        objectId: tableId,
+        attribute: 'name',
+      });
 
-            return (
-                diffMap.has(fieldKey) && diffMap.get(fieldKey)?.type === 'added'
-            );
-        },
-        [diffMap]
-    );
+      if (diffMap.has(tableNameKey)) {
+        const diff = diffMap.get(tableNameKey);
 
-    const getFieldNewName = useCallback<DiffContext['getFieldNewName']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'name',
-            });
+        if (diff?.type === 'changed') {
+          return {
+            new: diff.newValue as string,
+            old: diff.oldValue as string,
+          };
+        }
+      }
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+      return null;
+    },
+    [diffMap]
+  );
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as string,
-                        new: diff.newValue as string,
-                    };
-                }
-            }
+  const getTableNewColor = useCallback<DiffContext['getTableNewColor']>(
+    ({ tableId }) => {
+      const tableColorKey = getDiffMapKey({
+        diffObject: 'table',
+        objectId: tableId,
+        attribute: 'color',
+      });
 
-            return null;
-        },
-        [diffMap]
-    );
+      if (diffMap.has(tableColorKey)) {
+        const diff = diffMap.get(tableColorKey);
 
-    const getFieldNewType = useCallback<DiffContext['getFieldNewType']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'type',
-            });
+        if (diff?.type === 'changed') {
+          return {
+            new: diff.newValue as string,
+            old: diff.oldValue as string,
+          };
+        }
+      }
+      return null;
+    },
+    [diffMap]
+  );
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+  const checkIfTableHasChange = useCallback<
+    DiffContext['checkIfTableHasChange']
+  >(({ tableId }) => tablesChanged.get(tableId) ?? false, [tablesChanged]);
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as DataType,
-                        new: diff.newValue as DataType,
-                    };
-                }
-            }
+  const checkIfNewTable = useCallback<DiffContext['checkIfNewTable']>(
+    ({ tableId }) => {
+      const tableKey = getDiffMapKey({
+        diffObject: 'table',
+        objectId: tableId,
+      });
 
-            return null;
-        },
-        [diffMap]
-    );
+      return diffMap.has(tableKey) && diffMap.get(tableKey)?.type === 'added';
+    },
+    [diffMap]
+  );
 
-    const getFieldNewPrimaryKey = useCallback<
-        DiffContext['getFieldNewPrimaryKey']
-    >(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'primaryKey',
-            });
+  const checkIfTableRemoved = useCallback<DiffContext['checkIfTableRemoved']>(
+    ({ tableId }) => {
+      const tableKey = getDiffMapKey({
+        diffObject: 'table',
+        objectId: tableId,
+      });
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+      return diffMap.has(tableKey) && diffMap.get(tableKey)?.type === 'removed';
+    },
+    [diffMap]
+  );
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as boolean,
-                        new: diff.newValue as boolean,
-                    };
-                }
-            }
+  const checkIfFieldHasChange = useCallback<
+    DiffContext['checkIfFieldHasChange']
+  >(
+    ({ fieldId }) => {
+      return fieldsChanged.get(fieldId) ?? false;
+    },
+    [fieldsChanged]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const checkIfFieldRemoved = useCallback<DiffContext['checkIfFieldRemoved']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+      });
 
-    const getFieldNewNullable = useCallback<DiffContext['getFieldNewNullable']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'nullable',
-            });
+      return diffMap.has(fieldKey) && diffMap.get(fieldKey)?.type === 'removed';
+    },
+    [diffMap]
+  );
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+  const checkIfNewField = useCallback<DiffContext['checkIfNewField']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+      });
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as boolean,
-                        new: diff.newValue as boolean,
-                    };
-                }
-            }
+      return diffMap.has(fieldKey) && diffMap.get(fieldKey)?.type === 'added';
+    },
+    [diffMap]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const getFieldNewName = useCallback<DiffContext['getFieldNewName']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'name',
+      });
 
-    const getFieldNewCharacterMaximumLength = useCallback<
-        DiffContext['getFieldNewCharacterMaximumLength']
-    >(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'characterMaximumLength',
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as string,
+            new: diff.newValue as string,
+          };
+        }
+      }
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as string,
-                        new: diff.newValue as string,
-                    };
-                }
-            }
+      return null;
+    },
+    [diffMap]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const getFieldNewType = useCallback<DiffContext['getFieldNewType']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'type',
+      });
 
-    const getFieldNewScale = useCallback<DiffContext['getFieldNewScale']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'scale',
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as DataType,
+            new: diff.newValue as DataType,
+          };
+        }
+      }
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as number,
-                        new: diff.newValue as number,
-                    };
-                }
-            }
+      return null;
+    },
+    [diffMap]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const getFieldNewPrimaryKey = useCallback<
+    DiffContext['getFieldNewPrimaryKey']
+  >(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'primaryKey',
+      });
 
-    const getFieldNewPrecision = useCallback<
-        DiffContext['getFieldNewPrecision']
-    >(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'precision',
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as boolean,
+            new: diff.newValue as boolean,
+          };
+        }
+      }
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as number,
-                        new: diff.newValue as number,
-                    };
-                }
-            }
+      return null;
+    },
+    [diffMap]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const getFieldNewNullable = useCallback<DiffContext['getFieldNewNullable']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'nullable',
+      });
 
-    const getFieldNewIsArray = useCallback<DiffContext['getFieldNewIsArray']>(
-        ({ fieldId }) => {
-            const fieldKey = getDiffMapKey({
-                diffObject: 'field',
-                objectId: fieldId,
-                attribute: 'isArray',
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            if (diffMap.has(fieldKey)) {
-                const diff = diffMap.get(fieldKey);
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as boolean,
+            new: diff.newValue as boolean,
+          };
+        }
+      }
 
-                if (diff?.type === 'changed') {
-                    return {
-                        old: diff.oldValue as boolean,
-                        new: diff.newValue as boolean,
-                    };
-                }
-            }
+      return null;
+    },
+    [diffMap]
+  );
 
-            return null;
-        },
-        [diffMap]
-    );
+  const getFieldNewCharacterMaximumLength = useCallback<
+    DiffContext['getFieldNewCharacterMaximumLength']
+  >(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'characterMaximumLength',
+      });
 
-    const checkIfNewRelationship = useCallback<
-        DiffContext['checkIfNewRelationship']
-    >(
-        ({ relationshipId }) => {
-            const relationshipKey = getDiffMapKey({
-                diffObject: 'relationship',
-                objectId: relationshipId,
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            return (
-                diffMap.has(relationshipKey) &&
-                diffMap.get(relationshipKey)?.type === 'added'
-            );
-        },
-        [diffMap]
-    );
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as string,
+            new: diff.newValue as string,
+          };
+        }
+      }
 
-    const checkIfRelationshipRemoved = useCallback<
-        DiffContext['checkIfRelationshipRemoved']
-    >(
-        ({ relationshipId }) => {
-            const relationshipKey = getDiffMapKey({
-                diffObject: 'relationship',
-                objectId: relationshipId,
-            });
+      return null;
+    },
+    [diffMap]
+  );
 
-            return (
-                diffMap.has(relationshipKey) &&
-                diffMap.get(relationshipKey)?.type === 'removed'
-            );
-        },
-        [diffMap]
-    );
+  const getFieldNewScale = useCallback<DiffContext['getFieldNewScale']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'scale',
+      });
 
-    const checkIfNewArea = useCallback<DiffContext['checkIfNewArea']>(
-        ({ areaId }) => {
-            const areaKey = getDiffMapKey({
-                diffObject: 'area',
-                objectId: areaId,
-            });
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-            return (
-                diffMap.has(areaKey) && diffMap.get(areaKey)?.type === 'added'
-            );
-        },
-        [diffMap]
-    );
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as number,
+            new: diff.newValue as number,
+          };
+        }
+      }
 
-    const checkIfAreaRemoved = useCallback<DiffContext['checkIfAreaRemoved']>(
-        ({ areaId }) => {
-            const areaKey = getDiffMapKey({
-                diffObject: 'area',
-                objectId: areaId,
-            });
+      return null;
+    },
+    [diffMap]
+  );
 
-            return (
-                diffMap.has(areaKey) && diffMap.get(areaKey)?.type === 'removed'
-            );
-        },
-        [diffMap]
-    );
+  const getFieldNewPrecision = useCallback<DiffContext['getFieldNewPrecision']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'precision',
+      });
 
-    const resetDiff = useCallback<DiffContext['resetDiff']>(() => {
-        setDiffMap(new Map<string, ChartDBDiff>());
-        setTablesChanged(new Map<string, boolean>());
-        setFieldsChanged(new Map<string, boolean>());
-        setNewDiagram(null);
-        setOriginalDiagram(null);
-        setIsSummaryOnly(false);
-    }, []);
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-    return (
-        <diffContext.Provider
-            value={{
-                newDiagram,
-                originalDiagram,
-                diffMap,
-                hasDiff: diffMap.size > 0,
-                isSummaryOnly,
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as number,
+            new: diff.newValue as number,
+          };
+        }
+      }
 
-                calculateDiff,
-                resetDiff,
+      return null;
+    },
+    [diffMap]
+  );
 
-                // table diff
-                getTableNewName,
-                checkIfNewTable,
-                checkIfTableRemoved,
-                checkIfTableHasChange,
-                getTableNewColor,
+  const getFieldNewIsArray = useCallback<DiffContext['getFieldNewIsArray']>(
+    ({ fieldId }) => {
+      const fieldKey = getDiffMapKey({
+        diffObject: 'field',
+        objectId: fieldId,
+        attribute: 'isArray',
+      });
 
-                // field diff
-                checkIfFieldHasChange,
-                checkIfFieldRemoved,
-                checkIfNewField,
-                getFieldNewName,
-                getFieldNewType,
-                getFieldNewPrimaryKey,
-                getFieldNewNullable,
-                getFieldNewCharacterMaximumLength,
-                getFieldNewScale,
-                getFieldNewPrecision,
-                getFieldNewIsArray,
+      if (diffMap.has(fieldKey)) {
+        const diff = diffMap.get(fieldKey);
 
-                // relationship diff
-                checkIfNewRelationship,
-                checkIfRelationshipRemoved,
+        if (diff?.type === 'changed') {
+          return {
+            old: diff.oldValue as boolean,
+            new: diff.newValue as boolean,
+          };
+        }
+      }
 
-                // area diff
-                checkIfNewArea,
-                checkIfAreaRemoved,
+      return null;
+    },
+    [diffMap]
+  );
 
-                events,
-            }}
-        >
-            {children}
-        </diffContext.Provider>
-    );
+  const checkIfNewRelationship = useCallback<
+    DiffContext['checkIfNewRelationship']
+  >(
+    ({ relationshipId }) => {
+      const relationshipKey = getDiffMapKey({
+        diffObject: 'relationship',
+        objectId: relationshipId,
+      });
+
+      return (
+        diffMap.has(relationshipKey) &&
+        diffMap.get(relationshipKey)?.type === 'added'
+      );
+    },
+    [diffMap]
+  );
+
+  const checkIfRelationshipRemoved = useCallback<
+    DiffContext['checkIfRelationshipRemoved']
+  >(
+    ({ relationshipId }) => {
+      const relationshipKey = getDiffMapKey({
+        diffObject: 'relationship',
+        objectId: relationshipId,
+      });
+
+      return (
+        diffMap.has(relationshipKey) &&
+        diffMap.get(relationshipKey)?.type === 'removed'
+      );
+    },
+    [diffMap]
+  );
+
+  const checkIfNewArea = useCallback<DiffContext['checkIfNewArea']>(
+    ({ areaId }) => {
+      const areaKey = getDiffMapKey({
+        diffObject: 'area',
+        objectId: areaId,
+      });
+
+      return diffMap.has(areaKey) && diffMap.get(areaKey)?.type === 'added';
+    },
+    [diffMap]
+  );
+
+  const checkIfAreaRemoved = useCallback<DiffContext['checkIfAreaRemoved']>(
+    ({ areaId }) => {
+      const areaKey = getDiffMapKey({
+        diffObject: 'area',
+        objectId: areaId,
+      });
+
+      return diffMap.has(areaKey) && diffMap.get(areaKey)?.type === 'removed';
+    },
+    [diffMap]
+  );
+
+  const resetDiff = useCallback<DiffContext['resetDiff']>(() => {
+    setDiffMap(new Map<string, ChartDBDiff>());
+    setTablesChanged(new Map<string, boolean>());
+    setFieldsChanged(new Map<string, boolean>());
+    setNewDiagram(null);
+    setOriginalDiagram(null);
+    setIsSummaryOnly(false);
+  }, []);
+
+  return (
+    <diffContext.Provider
+      value={{
+        newDiagram,
+        originalDiagram,
+        diffMap,
+        hasDiff: diffMap.size > 0,
+        isSummaryOnly,
+
+        calculateDiff,
+        resetDiff,
+
+        // table diff
+        getTableNewName,
+        checkIfNewTable,
+        checkIfTableRemoved,
+        checkIfTableHasChange,
+        getTableNewColor,
+
+        // field diff
+        checkIfFieldHasChange,
+        checkIfFieldRemoved,
+        checkIfNewField,
+        getFieldNewName,
+        getFieldNewType,
+        getFieldNewPrimaryKey,
+        getFieldNewNullable,
+        getFieldNewCharacterMaximumLength,
+        getFieldNewScale,
+        getFieldNewPrecision,
+        getFieldNewIsArray,
+
+        // relationship diff
+        checkIfNewRelationship,
+        checkIfRelationshipRemoved,
+
+        // area diff
+        checkIfNewArea,
+        checkIfAreaRemoved,
+
+        events,
+      }}
+    >
+      {children}
+    </diffContext.Provider>
+  );
 };

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { fromPostgres } from '../postgresql';
 
 describe('Magical junction table parsing for wizard spell associations', () => {
-    it('should parse the wizard-spell junction table for tracking spell knowledge', async () => {
-        // Test with a junction table for spells and wizards
-        const sql = `
+  it('should parse the wizard-spell junction table for tracking spell knowledge', async () => {
+    // Test with a junction table for spells and wizards
+    const sql = `
 -- Junction table for tracking which wizards know which spells.
 CREATE TABLE wizard_spells (
     wizard_id UUID NOT NULL REFERENCES wizards(id) ON DELETE CASCADE,
@@ -12,14 +12,14 @@ CREATE TABLE wizard_spells (
     PRIMARY KEY (wizard_id, spell_id)
 );`;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        expect(result.tables).toHaveLength(1);
-        expect(result.tables[0].name).toBe('wizard_spells');
-    });
+    expect(result.tables).toHaveLength(1);
+    expect(result.tables[0].name).toBe('wizard_spells');
+  });
 
-    it('should count all CREATE TABLE statements for magical entities in quest system', async () => {
-        const sql = `-- Quest Management System Database
+  it('should count all CREATE TABLE statements for magical entities in quest system', async () => {
+    const sql = `-- Quest Management System Database
 CREATE TYPE quest_status AS ENUM ('draft', 'active', 'on_hold', 'completed', 'abandoned');
 CREATE TYPE difficulty_level AS ENUM ('novice', 'apprentice', 'journeyman', 'expert', 'master');
 CREATE TYPE reward_type AS ENUM ('gold', 'item', 'experience', 'reputation', 'special');
@@ -193,25 +193,25 @@ CREATE TABLE guild_master_actions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );`;
 
-        // Count CREATE TABLE statements
-        const createTableMatches = sql.match(/CREATE TABLE/gi) || [];
+    // Count CREATE TABLE statements
+    const createTableMatches = sql.match(/CREATE TABLE/gi) || [];
 
-        // Parse the file
-        const result = await fromPostgres(sql);
+    // Parse the file
+    const result = await fromPostgres(sql);
 
-        const junctionTable = result.tables.find(
-            (t) => t.name.includes('_') && t.columns.length >= 2
-        );
+    const junctionTable = result.tables.find(
+      (t) => t.name.includes('_') && t.columns.length >= 2
+    );
 
-        // All CREATE TABLE statements should be parsed
-        expect(result.tables.length).toBe(createTableMatches.length);
-        expect(junctionTable).toBeDefined();
+    // All CREATE TABLE statements should be parsed
+    expect(result.tables.length).toBe(createTableMatches.length);
+    expect(junctionTable).toBeDefined();
 
-        // Verify quest_sample_rewards is parsed
-        const questSampleRewards = result.tables.find(
-            (t) => t.name === 'quest_sample_rewards'
-        );
-        expect(questSampleRewards).toBeDefined();
-        expect(questSampleRewards!.columns).toHaveLength(2);
-    });
+    // Verify quest_sample_rewards is parsed
+    const questSampleRewards = result.tables.find(
+      (t) => t.name === 'quest_sample_rewards'
+    );
+    expect(questSampleRewards).toBeDefined();
+    expect(questSampleRewards!.columns).toHaveLength(2);
+  });
 });

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { fromOracle } from '../oracle';
 
 describe('Oracle Real-World Examples Tests', () => {
-    it('should parse a typical HR schema', async () => {
-        const sql = `
+  it('should parse a typical HR schema', async () => {
+    const sql = `
             -- Regions table
             CREATE TABLE hr.regions (
                 region_id NUMBER(10) PRIMARY KEY,
@@ -78,39 +78,34 @@ describe('Oracle Real-World Examples Tests', () => {
             );
         `;
 
-        const result = await fromOracle(sql);
+    const result = await fromOracle(sql);
 
-        expect(result.tables).toHaveLength(7);
-        expect(result.relationships.length).toBeGreaterThanOrEqual(8);
+    expect(result.tables).toHaveLength(7);
+    expect(result.relationships.length).toBeGreaterThanOrEqual(8);
 
-        // Verify all tables exist
-        expect(result.tables.find((t) => t.name === 'regions')).toBeDefined();
-        expect(result.tables.find((t) => t.name === 'countries')).toBeDefined();
-        expect(result.tables.find((t) => t.name === 'locations')).toBeDefined();
-        expect(
-            result.tables.find((t) => t.name === 'departments')
-        ).toBeDefined();
-        expect(result.tables.find((t) => t.name === 'jobs')).toBeDefined();
-        expect(result.tables.find((t) => t.name === 'employees')).toBeDefined();
-        expect(
-            result.tables.find((t) => t.name === 'job_history')
-        ).toBeDefined();
+    // Verify all tables exist
+    expect(result.tables.find((t) => t.name === 'regions')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'countries')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'locations')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'departments')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'jobs')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'employees')).toBeDefined();
+    expect(result.tables.find((t) => t.name === 'job_history')).toBeDefined();
 
-        // Verify schema is set
-        result.tables.forEach((t) => {
-            expect(t.schema).toBe('hr');
-        });
-
-        // Verify self-referencing relationship exists
-        const selfRefRel = result.relationships.find(
-            (r) =>
-                r.sourceTable === 'employees' && r.targetTable === 'employees'
-        );
-        expect(selfRefRel).toBeDefined();
+    // Verify schema is set
+    result.tables.forEach((t) => {
+      expect(t.schema).toBe('hr');
     });
 
-    it('should parse an e-commerce schema', async () => {
-        const sql = `
+    // Verify self-referencing relationship exists
+    const selfRefRel = result.relationships.find(
+      (r) => r.sourceTable === 'employees' && r.targetTable === 'employees'
+    );
+    expect(selfRefRel).toBeDefined();
+  });
+
+  it('should parse an e-commerce schema', async () => {
+    const sql = `
             -- Customers
             CREATE TABLE ecom.customers (
                 customer_id NUMBER(10) GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -207,40 +202,37 @@ describe('Oracle Real-World Examples Tests', () => {
             );
         `;
 
-        const result = await fromOracle(sql);
+    const result = await fromOracle(sql);
 
-        expect(result.tables).toHaveLength(7);
-        expect(result.relationships.length).toBeGreaterThanOrEqual(9);
+    expect(result.tables).toHaveLength(7);
+    expect(result.relationships.length).toBeGreaterThanOrEqual(9);
 
-        // Verify customers table structure
-        const customersTable = result.tables.find(
-            (t) => t.name === 'customers'
-        );
-        expect(customersTable).toBeDefined();
-        expect(customersTable!.columns.length).toBe(8);
+    // Verify customers table structure
+    const customersTable = result.tables.find((t) => t.name === 'customers');
+    expect(customersTable).toBeDefined();
+    expect(customersTable!.columns.length).toBe(8);
 
-        // Verify identity columns
-        const customerIdCol = customersTable!.columns.find(
-            (c) => c.name === 'customer_id'
-        );
-        expect(customerIdCol?.increment).toBe(true);
+    // Verify identity columns
+    const customerIdCol = customersTable!.columns.find(
+      (c) => c.name === 'customer_id'
+    );
+    expect(customerIdCol?.increment).toBe(true);
 
-        // Verify category self-reference
-        const catSelfRef = result.relationships.find(
-            (r) =>
-                r.sourceTable === 'categories' && r.targetTable === 'categories'
-        );
-        expect(catSelfRef).toBeDefined();
+    // Verify category self-reference
+    const catSelfRef = result.relationships.find(
+      (r) => r.sourceTable === 'categories' && r.targetTable === 'categories'
+    );
+    expect(catSelfRef).toBeDefined();
 
-        // Verify order has multiple address references
-        const orderAddressRels = result.relationships.filter(
-            (r) => r.sourceTable === 'orders' && r.targetTable === 'addresses'
-        );
-        expect(orderAddressRels.length).toBe(2);
-    });
+    // Verify order has multiple address references
+    const orderAddressRels = result.relationships.filter(
+      (r) => r.sourceTable === 'orders' && r.targetTable === 'addresses'
+    );
+    expect(orderAddressRels.length).toBe(2);
+  });
 
-    it('should parse a financial services schema with complex relationships', async () => {
-        const sql = `
+  it('should parse a financial services schema with complex relationships', async () => {
+    const sql = `
             -- Account types
             CREATE TABLE fin.account_types (
                 type_id NUMBER(10) PRIMARY KEY,
@@ -300,25 +292,24 @@ describe('Oracle Real-World Examples Tests', () => {
             CREATE INDEX fin.idx_audit_table ON fin.audit_log(table_name, record_id);
         `;
 
-        const result = await fromOracle(sql);
+    const result = await fromOracle(sql);
 
-        expect(result.tables).toHaveLength(4);
-        expect(result.relationships).toHaveLength(3);
+    expect(result.tables).toHaveLength(4);
+    expect(result.relationships).toHaveLength(3);
 
-        // Verify transaction has two account references
-        const transAccountRels = result.relationships.filter(
-            (r) =>
-                r.sourceTable === 'transactions' && r.targetTable === 'accounts'
-        );
-        expect(transAccountRels.length).toBe(2);
+    // Verify transaction has two account references
+    const transAccountRels = result.relationships.filter(
+      (r) => r.sourceTable === 'transactions' && r.targetTable === 'accounts'
+    );
+    expect(transAccountRels.length).toBe(2);
 
-        // Verify indexes were parsed
-        const accountsTable = result.tables.find((t) => t.name === 'accounts');
-        expect(accountsTable?.indexes.length).toBeGreaterThanOrEqual(1);
+    // Verify indexes were parsed
+    const accountsTable = result.tables.find((t) => t.name === 'accounts');
+    expect(accountsTable?.indexes.length).toBeGreaterThanOrEqual(1);
 
-        const transactionsTable = result.tables.find(
-            (t) => t.name === 'transactions'
-        );
-        expect(transactionsTable?.indexes.length).toBeGreaterThanOrEqual(1);
-    });
+    const transactionsTable = result.tables.find(
+      (t) => t.name === 'transactions'
+    );
+    expect(transactionsTable?.indexes.length).toBeGreaterThanOrEqual(1);
+  });
 });

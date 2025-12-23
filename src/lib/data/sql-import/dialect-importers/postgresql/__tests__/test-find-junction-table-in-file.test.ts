@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { fromPostgres } from '../postgresql';
 
 describe('Debug Missing Junction Table', () => {
-    it('should find quest_sample_rewards junction table in the quest management system', async () => {
-        const sql = `-- Quest Management System Database with Junction Tables
+  it('should find quest_sample_rewards junction table in the quest management system', async () => {
+    const sql = `-- Quest Management System Database with Junction Tables
 CREATE TYPE quest_status AS ENUM ('draft', 'active', 'on_hold', 'completed', 'abandoned');
 CREATE TYPE difficulty_level AS ENUM ('novice', 'apprentice', 'journeyman', 'expert', 'master');
 CREATE TYPE reward_type AS ENUM ('gold', 'item', 'experience', 'reputation', 'special');
@@ -138,32 +138,32 @@ CREATE TABLE guild_master_actions (
     action_type VARCHAR(100) NOT NULL
 );`;
 
-        // First, verify the table exists in the SQL
-        const tableExists = sql.includes('CREATE TABLE quest_sample_rewards');
+    // First, verify the table exists in the SQL
+    const tableExists = sql.includes('CREATE TABLE quest_sample_rewards');
 
-        // Now parse
-        const result = await fromPostgres(sql);
+    // Now parse
+    const result = await fromPostgres(sql);
 
-        // Look for quest_sample_rewards
-        const questSampleRewards = result.tables.find(
-            (t) => t.name === 'quest_sample_rewards'
-        );
+    // Look for quest_sample_rewards
+    const questSampleRewards = result.tables.find(
+      (t) => t.name === 'quest_sample_rewards'
+    );
 
-        // The test expectation
-        expect(tableExists).toBe(true);
-        expect(result.tables.length).toBeGreaterThanOrEqual(19); // At least 19 tables
-        expect(questSampleRewards).toBeDefined();
+    // The test expectation
+    expect(tableExists).toBe(true);
+    expect(result.tables.length).toBeGreaterThanOrEqual(19); // At least 19 tables
+    expect(questSampleRewards).toBeDefined();
 
-        // Verify quest_sample_rewards has correct columns
-        expect(questSampleRewards!.columns).toHaveLength(2);
-        const columnNames = questSampleRewards!.columns.map((c) => c.name);
-        expect(columnNames).toContain('quest_template_id');
-        expect(columnNames).toContain('reward_id');
+    // Verify quest_sample_rewards has correct columns
+    expect(questSampleRewards!.columns).toHaveLength(2);
+    const columnNames = questSampleRewards!.columns.map((c) => c.name);
+    expect(columnNames).toContain('quest_template_id');
+    expect(columnNames).toContain('reward_id');
 
-        // Verify no parsing warnings for this table
-        const questSampleRewardsWarnings = result.warnings?.filter((w) =>
-            w.includes('quest_sample_rewards')
-        );
-        expect(questSampleRewardsWarnings?.length ?? 0).toBe(0);
-    });
+    // Verify no parsing warnings for this table
+    const questSampleRewardsWarnings = result.warnings?.filter((w) =>
+      w.includes('quest_sample_rewards')
+    );
+    expect(questSampleRewardsWarnings?.length ?? 0).toBe(0);
+  });
 });

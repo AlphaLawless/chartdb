@@ -16,7 +16,7 @@
         <script src="/config.js"></script>
         <script>
             // Load analytics only if not disabled
-            (function () {
+            (() => {
                 const disableAnalytics =
                     (window.env && window.env.DISABLE_ANALYTICS === 'true') ||
                     (typeof process !== 'undefined' &&

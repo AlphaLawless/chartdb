@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { fromPostgres } from '../postgresql';
 
 describe('PostgreSQL Complex Database - Enchanted Bazaar', () => {
-    it('should parse the complete magical marketplace database', async () => {
-        const sql = `-- Enchanted Bazaar Database Schema
+  it('should parse the complete magical marketplace database', async () => {
+    const sql = `-- Enchanted Bazaar Database Schema
 -- A complex magical marketplace system with many enums and relationships
 
 -- Enums for the magical marketplace
@@ -241,46 +241,46 @@ CREATE TABLE audit_logs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );`;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        // Expected counts
-        const expectedTables = 27;
-        const expectedEnums = 15;
-        const minExpectedRelationships = 36; // Adjusted based on actual relationships in the schema
+    // Expected counts
+    const expectedTables = 27;
+    const expectedEnums = 15;
+    const minExpectedRelationships = 36; // Adjusted based on actual relationships in the schema
 
-        // Verify counts
-        expect(result.tables).toHaveLength(expectedTables);
-        expect(result.enums).toBeDefined();
-        expect(result.enums).toHaveLength(expectedEnums);
-        expect(result.relationships.length).toBeGreaterThanOrEqual(
-            minExpectedRelationships
-        );
+    // Verify counts
+    expect(result.tables).toHaveLength(expectedTables);
+    expect(result.enums).toBeDefined();
+    expect(result.enums).toHaveLength(expectedEnums);
+    expect(result.relationships.length).toBeGreaterThanOrEqual(
+      minExpectedRelationships
+    );
 
-        // Check specific tables exist
-        const criticalTables = [
-            'wizards',
-            'shops',
-            'listings',
-            'transactions',
-            'reviews',
-        ];
-        criticalTables.forEach((tableName) => {
-            const table = result.tables.find((t) => t.name === tableName);
-            expect(table).toBeDefined();
-        });
-
-        // Check junction tables
-        const junctionTables = [
-            'shop_sanctuaries',
-            'listing_enchantments',
-            'favorites',
-            'shop_followers',
-            'wizard_achievements',
-        ];
-        junctionTables.forEach((tableName) => {
-            const table = result.tables.find((t) => t.name === tableName);
-            expect(table).toBeDefined();
-            expect(table!.columns.length).toBeGreaterThanOrEqual(2);
-        });
+    // Check specific tables exist
+    const criticalTables = [
+      'wizards',
+      'shops',
+      'listings',
+      'transactions',
+      'reviews',
+    ];
+    criticalTables.forEach((tableName) => {
+      const table = result.tables.find((t) => t.name === tableName);
+      expect(table).toBeDefined();
     });
+
+    // Check junction tables
+    const junctionTables = [
+      'shop_sanctuaries',
+      'listing_enchantments',
+      'favorites',
+      'shop_followers',
+      'wizard_achievements',
+    ];
+    junctionTables.forEach((tableName) => {
+      const table = result.tables.find((t) => t.name === tableName);
+      expect(table).toBeDefined();
+      expect(table!.columns.length).toBeGreaterThanOrEqual(2);
+    });
+  });
 });

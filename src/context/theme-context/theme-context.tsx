@@ -4,13 +4,13 @@ import type { Theme, EffectiveTheme } from '@/lib/types';
 export type { Theme, EffectiveTheme };
 
 export interface ThemeContext {
-    theme: Theme;
-    setTheme: (theme: Theme) => void;
-    effectiveTheme: EffectiveTheme;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  effectiveTheme: EffectiveTheme;
 }
 
 export const ThemeContext = createContext<ThemeContext>({
-    theme: 'system',
-    setTheme: emptyFn,
-    effectiveTheme: 'light',
+  theme: 'system',
+  setTheme: emptyFn,
+  effectiveTheme: 'light',
 });

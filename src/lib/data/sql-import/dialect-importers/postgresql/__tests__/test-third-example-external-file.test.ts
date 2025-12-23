@@ -4,8 +4,8 @@ import { convertToChartDBDiagram } from '../../../common';
 import { DatabaseType } from '@/lib/domain/database-type';
 
 describe('Enum Parsing Test - Quest Management System', () => {
-    it('should parse all 5 enums from the quest management database', async () => {
-        const sql = `-- Quest Management System with Enums
+  it('should parse all 5 enums from the quest management database', async () => {
+    const sql = `-- Quest Management System with Enums
 CREATE TYPE quest_status AS ENUM ('draft', 'active', 'on_hold', 'completed', 'abandoned');
 CREATE TYPE difficulty_level AS ENUM ('novice', 'apprentice', 'journeyman', 'expert', 'master');
 CREATE TYPE reward_type AS ENUM ('gold', 'item', 'experience', 'reputation', 'special');
@@ -59,38 +59,36 @@ CREATE TABLE rewards (
     value INTEGER NOT NULL
 );`;
 
-        // Use the improved parser
-        const parserResult = await fromPostgres(sql);
+    // Use the improved parser
+    const parserResult = await fromPostgres(sql);
 
-        // Convert to diagram
-        const diagram = convertToChartDBDiagram(
-            parserResult,
-            DatabaseType.POSTGRESQL,
-            DatabaseType.POSTGRESQL
-        );
+    // Convert to diagram
+    const diagram = convertToChartDBDiagram(
+      parserResult,
+      DatabaseType.POSTGRESQL,
+      DatabaseType.POSTGRESQL
+    );
 
-        // Assertions
-        expect(parserResult.enums).toHaveLength(5);
-        expect(diagram.customTypes).toHaveLength(5);
+    // Assertions
+    expect(parserResult.enums).toHaveLength(5);
+    expect(diagram.customTypes).toHaveLength(5);
 
-        // Check quest_status specifically
-        const questStatusParser = parserResult.enums?.find(
-            (e) => e.name === 'quest_status'
-        );
-        expect(questStatusParser).toBeDefined();
+    // Check quest_status specifically
+    const questStatusParser = parserResult.enums?.find(
+      (e) => e.name === 'quest_status'
+    );
+    expect(questStatusParser).toBeDefined();
 
-        const questStatusDiagram = diagram.customTypes?.find(
-            (t) => t.name === 'quest_status'
-        );
-        expect(questStatusDiagram).toBeDefined();
+    const questStatusDiagram = diagram.customTypes?.find(
+      (t) => t.name === 'quest_status'
+    );
+    expect(questStatusDiagram).toBeDefined();
 
-        // Check that status field uses the enum
-        const questsTable = diagram.tables?.find((t) => t.name === 'quests');
-        if (questsTable) {
-            const statusField = questsTable.fields.find(
-                (f) => f.name === 'status'
-            );
-            expect(statusField?.type.name).toBe('quest_status');
-        }
-    });
+    // Check that status field uses the enum
+    const questsTable = diagram.tables?.find((t) => t.name === 'quests');
+    if (questsTable) {
+      const statusField = questsTable.fields.find((f) => f.name === 'status');
+      expect(statusField?.type.name).toBe('quest_status');
+    }
+  });
 });

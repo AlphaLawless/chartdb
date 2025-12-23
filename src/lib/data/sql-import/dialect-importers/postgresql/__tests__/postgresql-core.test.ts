@@ -7,23 +7,23 @@ import type { DBTable } from '@/lib/domain/db-table';
 import type { DBField } from '@/lib/domain/db-field';
 
 describe('PostgreSQL Core Parser Tests', () => {
-    it('should parse basic tables', async () => {
-        const sql = `
+  it('should parse basic tables', async () => {
+    const sql = `
             CREATE TABLE wizards (
                 id INTEGER PRIMARY KEY,
                 name VARCHAR(255) NOT NULL
             );
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        expect(result.tables).toHaveLength(1);
-        expect(result.tables[0].name).toBe('wizards');
-        expect(result.tables[0].columns).toHaveLength(2);
-    });
+    expect(result.tables).toHaveLength(1);
+    expect(result.tables[0].name).toBe('wizards');
+    expect(result.tables[0].columns).toHaveLength(2);
+  });
 
-    it('should parse foreign key relationships', async () => {
-        const sql = `
+  it('should parse foreign key relationships', async () => {
+    const sql = `
             CREATE TABLE guilds (id INTEGER PRIMARY KEY);
             CREATE TABLE mages (
                 id INTEGER PRIMARY KEY,
@@ -31,16 +31,16 @@ describe('PostgreSQL Core Parser Tests', () => {
             );
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        expect(result.tables).toHaveLength(2);
-        expect(result.relationships).toHaveLength(1);
-        expect(result.relationships[0].sourceTable).toBe('mages');
-        expect(result.relationships[0].targetTable).toBe('guilds');
-    });
+    expect(result.tables).toHaveLength(2);
+    expect(result.relationships).toHaveLength(1);
+    expect(result.relationships[0].sourceTable).toBe('mages');
+    expect(result.relationships[0].targetTable).toBe('guilds');
+  });
 
-    it('should skip functions with warnings', async () => {
-        const sql = `
+  it('should skip functions with warnings', async () => {
+    const sql = `
             CREATE TABLE test_table (id INTEGER PRIMARY KEY);
             
             CREATE FUNCTION test_func() RETURNS VOID AS $$
@@ -50,15 +50,15 @@ describe('PostgreSQL Core Parser Tests', () => {
             $$ LANGUAGE plpgsql;
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        expect(result.tables).toHaveLength(1);
-        expect(result.warnings).toBeDefined();
-        expect(result.warnings!.some((w) => w.includes('Function'))).toBe(true);
-    });
+    expect(result.tables).toHaveLength(1);
+    expect(result.warnings).toBeDefined();
+    expect(result.warnings!.some((w) => w.includes('Function'))).toBe(true);
+  });
 
-    it('should handle tables that fail to parse', async () => {
-        const sql = `
+  it('should handle tables that fail to parse', async () => {
+    const sql = `
             CREATE TABLE valid_table (id INTEGER PRIMARY KEY);
             
             -- This table has syntax that might fail parsing
@@ -74,28 +74,27 @@ describe('PostgreSQL Core Parser Tests', () => {
             );
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        // Should find all 3 tables even if complex_table fails to parse
-        expect(result.tables).toHaveLength(3);
-        expect(result.tables.map((t) => t.name).sort()).toEqual([
-            'another_valid',
-            'complex_table',
-            'valid_table',
-        ]);
+    // Should find all 3 tables even if complex_table fails to parse
+    expect(result.tables).toHaveLength(3);
+    expect(result.tables.map((t) => t.name).sort()).toEqual([
+      'another_valid',
+      'complex_table',
+      'valid_table',
+    ]);
 
-        // Should still find the foreign key relationship
-        expect(
-            result.relationships.some(
-                (r) =>
-                    r.sourceTable === 'another_valid' &&
-                    r.targetTable === 'complex_table'
-            )
-        ).toBe(true);
-    });
+    // Should still find the foreign key relationship
+    expect(
+      result.relationships.some(
+        (r) =>
+          r.sourceTable === 'another_valid' && r.targetTable === 'complex_table'
+      )
+    ).toBe(true);
+  });
 
-    it('should parse the magical academy system fixture', async () => {
-        const sql = `-- Magical Academy System Database Schema
+  it('should parse the magical academy system fixture', async () => {
+    const sql = `-- Magical Academy System Database Schema
 -- This is a test fixture representing a typical magical academy system
 
 CREATE TABLE magic_schools(
@@ -365,78 +364,78 @@ CREATE TRIGGER arcane_audit_wizards AFTER INSERT OR UPDATE OR DELETE ON wizards
 CREATE TRIGGER arcane_audit_apprentices AFTER INSERT OR UPDATE OR DELETE ON apprentices
     FOR EACH ROW EXECUTE FUNCTION arcane_audit_trigger();`;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        // Should find all 16 tables
-        expect(result.tables).toHaveLength(16);
+    // Should find all 16 tables
+    expect(result.tables).toHaveLength(16);
 
-        const tableNames = result.tables.map((t) => t.name).sort();
-        const expectedTables = [
-            'apprentices',
-            'arcane_logs',
-            'gold_payments',
-            'grimoire_types',
-            'grimoires',
-            'magic_schools',
-            'magical_ranks',
-            'patron_sponsorships',
-            'rank_permissions',
-            'scroll_line_items',
-            'spell_lessons',
-            'spell_permissions',
-            'towers',
-            'tuition_scrolls',
-            'wizard_ranks',
-            'wizards',
-        ];
+    const tableNames = result.tables.map((t) => t.name).sort();
+    const expectedTables = [
+      'apprentices',
+      'arcane_logs',
+      'gold_payments',
+      'grimoire_types',
+      'grimoires',
+      'magic_schools',
+      'magical_ranks',
+      'patron_sponsorships',
+      'rank_permissions',
+      'scroll_line_items',
+      'spell_lessons',
+      'spell_permissions',
+      'towers',
+      'tuition_scrolls',
+      'wizard_ranks',
+      'wizards',
+    ];
 
-        expect(tableNames).toEqual(expectedTables);
+    expect(tableNames).toEqual(expectedTables);
 
-        // Should have many relationships
-        expect(result.relationships.length).toBeGreaterThan(30);
+    // Should have many relationships
+    expect(result.relationships.length).toBeGreaterThan(30);
 
-        // Should have warnings about unsupported features
-        expect(result.warnings).toBeDefined();
-        expect(result.warnings!.length).toBeGreaterThan(0);
+    // Should have warnings about unsupported features
+    expect(result.warnings).toBeDefined();
+    expect(result.warnings!.length).toBeGreaterThan(0);
 
-        // Verify specific critical relationships exist
-        const hasWizardSchoolFK = result.relationships.some(
-            (r) =>
-                r.sourceTable === 'wizards' &&
-                r.targetTable === 'magic_schools' &&
-                r.sourceColumn === 'school_id'
-        );
-        expect(hasWizardSchoolFK).toBe(true);
+    // Verify specific critical relationships exist
+    const hasWizardSchoolFK = result.relationships.some(
+      (r) =>
+        r.sourceTable === 'wizards' &&
+        r.targetTable === 'magic_schools' &&
+        r.sourceColumn === 'school_id'
+    );
+    expect(hasWizardSchoolFK).toBe(true);
 
-        const hasApprenticeMentorFK = result.relationships.some(
-            (r) =>
-                r.sourceTable === 'apprentices' &&
-                r.targetTable === 'wizards' &&
-                r.sourceColumn === 'primary_mentor'
-        );
-        expect(hasApprenticeMentorFK).toBe(true);
-    });
+    const hasApprenticeMentorFK = result.relationships.some(
+      (r) =>
+        r.sourceTable === 'apprentices' &&
+        r.targetTable === 'wizards' &&
+        r.sourceColumn === 'primary_mentor'
+    );
+    expect(hasApprenticeMentorFK).toBe(true);
+  });
 
-    it('should handle ALTER TABLE ENABLE ROW LEVEL SECURITY', async () => {
-        const sql = `
+  it('should handle ALTER TABLE ENABLE ROW LEVEL SECURITY', async () => {
+    const sql = `
             CREATE TABLE secure_table (id INTEGER PRIMARY KEY);
             ALTER TABLE secure_table ENABLE ROW LEVEL SECURITY;
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        expect(result.tables).toHaveLength(1);
-        expect(result.warnings).toBeDefined();
-        // The warning should mention row level security
-        expect(
-            result.warnings!.some((w) =>
-                w.toLowerCase().includes('row level security')
-            )
-        ).toBe(true);
-    });
+    expect(result.tables).toHaveLength(1);
+    expect(result.warnings).toBeDefined();
+    // The warning should mention row level security
+    expect(
+      result.warnings!.some((w) =>
+        w.toLowerCase().includes('row level security')
+      )
+    ).toBe(true);
+  });
 
-    it('should extract foreign keys even from unparsed tables', async () => {
-        const sql = `
+  it('should extract foreign keys even from unparsed tables', async () => {
+    const sql = `
             CREATE TABLE base (id UUID PRIMARY KEY);
             
             -- Intentionally malformed to fail parsing
@@ -448,56 +447,51 @@ CREATE TRIGGER arcane_audit_apprentices AFTER INSERT OR UPDATE OR DELETE ON appr
             2) -- Missing closing paren will cause parse failure
         `;
 
-        const result = await fromPostgres(sql);
+    const result = await fromPostgres(sql);
 
-        // Should still create the table entry
-        expect(result.tables.map((t) => t.name)).toContain('malformed');
+    // Should still create the table entry
+    expect(result.tables.map((t) => t.name)).toContain('malformed');
 
-        // Should extract the foreign key
-        const fks = result.relationships.filter(
-            (r) => r.sourceTable === 'malformed'
-        );
-        expect(fks.length).toBeGreaterThan(0);
-        expect(fks[0].targetTable).toBe('base');
-    });
+    // Should extract the foreign key
+    const fks = result.relationships.filter(
+      (r) => r.sourceTable === 'malformed'
+    );
+    expect(fks.length).toBeGreaterThan(0);
+    expect(fks[0].targetTable).toBe('base');
+  });
 
-    describe('Type Synonym Resolution', () => {
-        it('should call getPreferredSynonym for PostgreSQL types and use resolved types', async () => {
-            // Spy on getPreferredSynonym
-            const getPreferredSynonymSpy = vi.spyOn(
-                dataTypes,
-                'getPreferredSynonym'
-            );
+  describe('Type Synonym Resolution', () => {
+    it('should call getPreferredSynonym for PostgreSQL types and use resolved types', async () => {
+      // Spy on getPreferredSynonym
+      const getPreferredSynonymSpy = vi.spyOn(dataTypes, 'getPreferredSynonym');
 
-            // Mock return value for 'character varying' -> 'varchar'
-            getPreferredSynonymSpy.mockImplementation(
-                (typeName, databaseType) => {
-                    if (
-                        typeName === 'character varying' &&
-                        databaseType === DatabaseType.POSTGRESQL
-                    ) {
-                        return {
-                            id: 'varchar',
-                            name: 'varchar',
-                            fieldAttributes: { hasCharMaxLength: true },
-                            usageLevel: 1,
-                        } as const;
-                    }
-                    if (
-                        typeName === 'integer' &&
-                        databaseType === DatabaseType.POSTGRESQL
-                    ) {
-                        return {
-                            id: 'int',
-                            name: 'int',
-                            usageLevel: 1,
-                        } as const;
-                    }
-                    return null;
-                }
-            );
+      // Mock return value for 'character varying' -> 'varchar'
+      getPreferredSynonymSpy.mockImplementation((typeName, databaseType) => {
+        if (
+          typeName === 'character varying' &&
+          databaseType === DatabaseType.POSTGRESQL
+        ) {
+          return {
+            id: 'varchar',
+            name: 'varchar',
+            fieldAttributes: { hasCharMaxLength: true },
+            usageLevel: 1,
+          } as const;
+        }
+        if (
+          typeName === 'integer' &&
+          databaseType === DatabaseType.POSTGRESQL
+        ) {
+          return {
+            id: 'int',
+            name: 'int',
+            usageLevel: 1,
+          } as const;
+        }
+        return null;
+      });
 
-            const sql = `
+      const sql = `
                 CREATE TABLE users (
                     id INTEGER PRIMARY KEY,
                     name CHARACTER VARYING(255),
@@ -505,55 +499,53 @@ CREATE TRIGGER arcane_audit_apprentices AFTER INSERT OR UPDATE OR DELETE ON appr
                 );
             `;
 
-            const diagram = await sqlImportToDiagram({
-                sqlContent: sql,
-                sourceDatabaseType: DatabaseType.POSTGRESQL,
-                targetDatabaseType: DatabaseType.POSTGRESQL,
-            });
+      const diagram = await sqlImportToDiagram({
+        sqlContent: sql,
+        sourceDatabaseType: DatabaseType.POSTGRESQL,
+        targetDatabaseType: DatabaseType.POSTGRESQL,
+      });
 
-            // Verify getPreferredSynonym was called
-            expect(getPreferredSynonymSpy).toHaveBeenCalled();
-            expect(getPreferredSynonymSpy).toHaveBeenCalledWith(
-                'integer',
-                DatabaseType.POSTGRESQL
-            );
-            expect(getPreferredSynonymSpy).toHaveBeenCalledWith(
-                'varchar',
-                DatabaseType.POSTGRESQL
-            );
+      // Verify getPreferredSynonym was called
+      expect(getPreferredSynonymSpy).toHaveBeenCalled();
+      expect(getPreferredSynonymSpy).toHaveBeenCalledWith(
+        'integer',
+        DatabaseType.POSTGRESQL
+      );
+      expect(getPreferredSynonymSpy).toHaveBeenCalledWith(
+        'varchar',
+        DatabaseType.POSTGRESQL
+      );
 
-            // Verify the resolved types were used in the diagram
-            const usersTable = diagram.tables?.find(
-                (t: DBTable) => t.name === 'users'
-            );
-            expect(usersTable).toBeDefined();
+      // Verify the resolved types were used in the diagram
+      const usersTable = diagram.tables?.find(
+        (t: DBTable) => t.name === 'users'
+      );
+      expect(usersTable).toBeDefined();
 
-            const idField = usersTable?.fields.find(
-                (f: DBField) => f.name === 'id'
-            );
-            expect(idField?.type.id).toBe('int');
-            expect(idField?.type.name).toBe('int');
+      const idField = usersTable?.fields.find((f: DBField) => f.name === 'id');
+      expect(idField?.type.id).toBe('int');
+      expect(idField?.type.name).toBe('int');
 
-            const nameField = usersTable?.fields.find(
-                (f: DBField) => f.name === 'name'
-            );
-            expect(nameField?.type.id).toBe('varchar');
-            expect(nameField?.type.name).toBe('varchar');
+      const nameField = usersTable?.fields.find(
+        (f: DBField) => f.name === 'name'
+      );
+      expect(nameField?.type.id).toBe('varchar');
+      expect(nameField?.type.name).toBe('varchar');
 
-            const emailField = usersTable?.fields.find(
-                (f: DBField) => f.name === 'email'
-            );
-            expect(emailField?.type.id).toBe('varchar');
-            expect(emailField?.type.name).toBe('varchar');
+      const emailField = usersTable?.fields.find(
+        (f: DBField) => f.name === 'email'
+      );
+      expect(emailField?.type.id).toBe('varchar');
+      expect(emailField?.type.name).toBe('varchar');
 
-            // Restore the original implementation
-            getPreferredSynonymSpy.mockRestore();
-        });
+      // Restore the original implementation
+      getPreferredSynonymSpy.mockRestore();
     });
+  });
 
-    describe('Primary Key Uniqueness', () => {
-        it('should mark single-column primary key field as unique', async () => {
-            const sql = `
+  describe('Primary Key Uniqueness', () => {
+    it('should mark single-column primary key field as unique', async () => {
+      const sql = `
 CREATE SCHEMA IF NOT EXISTS "public";
 
 CREATE TABLE "public"."table_1" (
@@ -562,20 +554,20 @@ CREATE TABLE "public"."table_1" (
 );
             `;
 
-            const result = await fromPostgres(sql);
+      const result = await fromPostgres(sql);
 
-            expect(result.tables).toHaveLength(1);
-            const table = result.tables[0];
-            expect(table.name).toBe('table_1');
+      expect(result.tables).toHaveLength(1);
+      const table = result.tables[0];
+      expect(table.name).toBe('table_1');
 
-            const idColumn = table.columns.find((c) => c.name === 'id');
-            expect(idColumn).toBeDefined();
-            expect(idColumn?.primaryKey).toBe(true);
-            expect(idColumn?.unique).toBe(true);
-        });
+      const idColumn = table.columns.find((c) => c.name === 'id');
+      expect(idColumn).toBeDefined();
+      expect(idColumn?.primaryKey).toBe(true);
+      expect(idColumn?.unique).toBe(true);
+    });
 
-        it('should not mark composite primary key fields as unique individually', async () => {
-            const sql = `
+    it('should not mark composite primary key fields as unique individually', async () => {
+      const sql = `
 CREATE SCHEMA IF NOT EXISTS "public";
 
 CREATE TABLE "public"."table_1" (
@@ -585,23 +577,21 @@ CREATE TABLE "public"."table_1" (
 );
             `;
 
-            const result = await fromPostgres(sql);
+      const result = await fromPostgres(sql);
 
-            expect(result.tables).toHaveLength(1);
-            const table = result.tables[0];
-            expect(table.name).toBe('table_1');
+      expect(result.tables).toHaveLength(1);
+      const table = result.tables[0];
+      expect(table.name).toBe('table_1');
 
-            const idColumn = table.columns.find((c) => c.name === 'id');
-            expect(idColumn).toBeDefined();
-            expect(idColumn?.primaryKey).toBe(true);
-            expect(idColumn?.unique).toBe(false);
+      const idColumn = table.columns.find((c) => c.name === 'id');
+      expect(idColumn).toBeDefined();
+      expect(idColumn?.primaryKey).toBe(true);
+      expect(idColumn?.unique).toBe(false);
 
-            const field2Column = table.columns.find(
-                (c) => c.name === 'field_2'
-            );
-            expect(field2Column).toBeDefined();
-            expect(field2Column?.primaryKey).toBe(true);
-            expect(field2Column?.unique).toBe(false);
-        });
+      const field2Column = table.columns.find((c) => c.name === 'field_2');
+      expect(field2Column).toBeDefined();
+      expect(field2Column?.primaryKey).toBe(true);
+      expect(field2Column?.unique).toBe(false);
     });
+  });
 });
