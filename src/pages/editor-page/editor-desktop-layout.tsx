@@ -29,10 +29,7 @@ export const EditorDesktopLayout: React.FC<EditorDesktopLayoutProps> = ({
         className="h-full min-h-0"
       >
         <EditorSidebar />
-        <ResizablePanelGroup
-          orientation="horizontal"
-          disabled={!isSidePanelShowed}
-        >
+        <ResizablePanelGroup direction="horizontal">
           <ResizablePanel
             defaultSize={25}
             minSize={25}
@@ -43,7 +40,10 @@ export const EditorDesktopLayout: React.FC<EditorDesktopLayoutProps> = ({
           >
             <SidePanel />
           </ResizablePanel>
-          <ResizableHandle className={!isSidePanelShowed ? 'hidden' : ''} />
+          <ResizableHandle
+            disabled={!isSidePanelShowed}
+            className={!isSidePanelShowed ? 'hidden' : ''}
+          />
           <ResizablePanel defaultSize={75}>
             <Canvas initialTables={initialDiagram?.tables ?? []} />
           </ResizablePanel>

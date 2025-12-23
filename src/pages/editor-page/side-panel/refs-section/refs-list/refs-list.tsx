@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { createRef, useCallback, useMemo, useRef } from 'react';
 import { Accordion } from '@/components/accordion/accordion';
 import { useLayout } from '@/hooks/use-layout';
 import type { Ref } from '../refs-section';
@@ -18,10 +18,10 @@ export const RefsList: React.FC<RefsListProps> = ({ refs }) => {
 
   const itemRefs = refs.reduce(
     (acc, ref) => {
-      acc[ref.id] = React.createRef();
+      acc[ref.id] = createRef();
       return acc;
     },
-    {} as Record<string, React.RefObject<HTMLDivElement>>
+    {} as Record<string, React.RefObject<HTMLDivElement | null>>
   );
 
   const scrollToRef = useCallback(

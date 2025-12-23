@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { createRef, useCallback, useMemo, useRef } from 'react';
 import { Accordion } from '@/components/accordion/accordion';
 import { useLayout } from '@/hooks/use-layout';
 import {
@@ -31,10 +31,10 @@ export const CustomTypeList: React.FC<CustomTypeProps> = ({ customTypes }) => {
     () =>
       customTypes.reduce(
         (acc, customType) => {
-          acc[customType.id] = React.createRef();
+          acc[customType.id] = createRef();
           return acc;
         },
-        {} as Record<string, React.RefObject<HTMLDivElement>>
+        {} as Record<string, React.RefObject<HTMLDivElement | null>>
       ),
     [customTypes]
   );

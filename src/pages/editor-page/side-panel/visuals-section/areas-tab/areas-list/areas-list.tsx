@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { createRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { AreaListItem } from './area-list-item/area-list-item';
 import type { Area } from '@/lib/domain/area';
 import { useLayout } from '@/hooks/use-layout';
@@ -30,10 +30,10 @@ export const AreaList: React.FC<AreaListProps> = ({ areas }) => {
     () =>
       areas.reduce(
         (acc, area) => {
-          acc[area.id] = React.createRef();
+          acc[area.id] = createRef();
           return acc;
         },
-        {} as Record<string, React.RefObject<HTMLDivElement>>
+        {} as Record<string, React.RefObject<HTMLDivElement | null>>
       ),
     [areas]
   );

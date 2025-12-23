@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { createRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { NoteListItem } from './note-list-item/note-list-item';
 import type { Note } from '@/lib/domain/note';
 import { useLayout } from '@/hooks/use-layout';
@@ -30,10 +30,10 @@ export const NotesList: React.FC<NotesListProps> = ({ notes }) => {
     () =>
       notes.reduce(
         (acc, note) => {
-          acc[note.id] = React.createRef();
+          acc[note.id] = createRef();
           return acc;
         },
-        {} as Record<string, React.RefObject<HTMLDivElement>>
+        {} as Record<string, React.RefObject<HTMLDivElement | null>>
       ),
     [notes]
   );
